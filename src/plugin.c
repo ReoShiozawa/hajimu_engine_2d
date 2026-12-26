@@ -152,7 +152,7 @@ HAJIMU_PLUGIN_ABI_EXPORT()
 HAJIMU_PLUGIN_EXPORT HajimuPluginInfo* hajimu_plugin_init(void) {
     static HajimuPluginInfo info = {
         .name           = "engine_2d",
-        .version        = "1.2.0",
+        .version        = "1.2.1",
         .author         = "Reo Shiozawa",
         .description    = "はじむ用 2D 物理・タイルマップエンジン",
         .functions      = funcs,

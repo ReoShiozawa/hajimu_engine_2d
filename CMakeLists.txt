@@ -37,3 +37,13 @@ set_target_properties(engine_2d PROPERTIES
     PREFIX ""
     LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"
 )
+
+include(CTest)
+if(BUILD_TESTING)
+    add_executable(test_tilemap tests/test_tilemap.c src/eng_map.c src/eng_phys.c)
+    target_include_directories(test_tilemap PRIVATE include vendor)
+    if(UNIX AND NOT APPLE)
+        target_link_libraries(test_tilemap PRIVATE m dl pthread)
+    endif()
+    add_test(NAME test_tilemap COMMAND test_tilemap "${CMAKE_CURRENT_BINARY_DIR}/test-map.csv")
+endif()

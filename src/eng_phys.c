@@ -13,6 +13,7 @@
 
 typedef struct {
     float x, y, w, h;   /* AABB 左上+サイズ */
+    float previous_y;
     float vx, vy;        /* 速度 */
     float grav_scale;    /* 重力スケール */
     float restitution;   /* 反発係数 */
@@ -47,7 +48,7 @@ ENG_BodyID eng_body_create(ENG_Physics* p, ENG_BodyType type,
     for (int i = 0; i < MAX_BODIES; ++i) {
         if (!p->bodies[i].used) {
             Body* b = &p->bodies[i];
-            b->x = x; b->y = y; b->w = w; b->h = h;
+            b->x = x; b->y = y; b->previous_y = y; b->w = w; b->h = h;
             b->vx = 0; b->vy = 0;
             b->grav_scale  = 1.0f;
             b->restitution = 0.0f;
@@ -79,7 +80,7 @@ float eng_body_vx(ENG_Physics* p, ENG_BodyID id) { Body* b=get_body(p,id); retur
 float eng_body_vy(ENG_Physics* p, ENG_BodyID id) { Body* b=get_body(p,id); return b?b->vy:0; }
 
 void eng_body_set_pos(ENG_Physics* p, ENG_BodyID id, float x, float y) {
-    Body* b = get_body(p,id); if(b){b->x=x;b->y=y;}
+    Body* b = get_body(p,id); if(b){b->x=x;b->y=y;b->previous_y=y;}
 }
 void eng_body_set_vel(ENG_Physics* p, ENG_BodyID id, float vx, float vy) {
     Body* b = get_body(p,id); if(b){b->vx=vx;b->vy=vy;}
@@ -118,6 +119,14 @@ bool eng_body_on_ground(ENG_Physics* p, ENG_BodyID id) {
 }
 float eng_body_w(ENG_Physics* p, ENG_BodyID id) { Body* b=get_body(p,id); return b?b->w:0; }
 float eng_body_h(ENG_Physics* p, ENG_BodyID id) { Body* b=get_body(p,id); return b?b->h:0; }
+
+/* Package-internal tile contact helpers (not Hajimu API). */
+float eng_body_previous_y(ENG_Physics* p, ENG_BodyID id) {
+    Body* b=get_body(p,id); return b ? b->previous_y : 0;
+}
+void eng_body_set_tile_grounded(ENG_Physics* p, ENG_BodyID id) {
+    Body* b=get_body(p,id); if (b) b->on_ground=true;
+}
 
 /* ── v1.1.0 追加: インパルス / 有効化 / フリクション ─────*/
 void eng_body_apply_impulse(ENG_Physics* p, ENG_BodyID id, float ix, float iy) {
@@ -166,6 +175,7 @@ void eng_phys_update(ENG_Physics* p, float dt) {
             b->vx *= fric;
         }
         /* 移動 */
+        b->previous_y = b->y;
         b->x += b->vx * dt;
         b->y += b->vy * dt;
         b->on_ground = false;

@@ -19,6 +19,7 @@ message(STATUS "HAJIMU_INCLUDE_DIR = ${HAJIMU_INCLUDE_DIR}")
 add_library(engine_2d SHARED
     src/eng_phys.c
     src/eng_map.c
+    src/eng_sketch.c
     src/plugin.c
 )
 
@@ -46,4 +47,10 @@ if(BUILD_TESTING)
         target_link_libraries(test_tilemap PRIVATE m dl pthread)
     endif()
     add_test(NAME test_tilemap COMMAND test_tilemap "${CMAKE_CURRENT_BINARY_DIR}/test-map.csv")
+    add_executable(test_sketch tests/test_sketch.c src/eng_sketch.c)
+    target_include_directories(test_sketch PRIVATE include)
+    if(UNIX AND NOT APPLE)
+        target_link_libraries(test_sketch PRIVATE m)
+    endif()
+    add_test(NAME test_sketch COMMAND test_sketch)
 endif()

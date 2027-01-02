@@ -103,10 +103,16 @@ static Value fn_レイキャスト(int argc, Value* args) {
     return hajimu_string(buf);
 }
 
+#include "sketch_bindings.h"
 /* ── プラグイン登録 ─────────────────────────────────────*/
 #define FN(name, mn, mx) { #name, fn_##name, mn, mx }
 
 static HajimuPluginFunc funcs[] = {
+    FN(スケッチ点列変換,3,3),
+    FN(スケッチ平行移動,3,3),
+    FN(スケッチ基準ズーム,3,3),
+    FN(スケッチ寸法表示線,4,4),
+    FN(スケッチ十字補助線,4,4),
     /* 物理ワールド */
     FN(物理初期化, 0, 2),
     FN(物理終了,   0, 0),
